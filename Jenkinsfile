@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     tools {
-        nodejs "Node 25" // Configura una instalación de Node.js en Jenkins
-        dockerTool 'Dockertool'  // Cambia el nombre de la herramienta según tu configuración en Jenkins
+        nodejs "node 25" // Coincide exactamente con tu configuración
+        dockerTool 'docker-tools' // Coincide exactamente con tu configuración
     }
 
     stages {
