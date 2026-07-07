@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     tools {
-        nodejs "node 25" // Coincide exactamente con tu configuración ---aqui se modifico 
+        nodejs "node 20" // Coincide exactamente con tu configuración ---aqui se modifico 
         dockerTool 'docker-tools' // Coincide exactamente con tu configuración
     }
 
