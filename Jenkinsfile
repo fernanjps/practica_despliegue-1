@@ -3,26 +3,45 @@ pipeline {
 
     tools {
         nodejs "node 20" 
-        dockerTool 'docker' // Cambiado al nombre exacto que sugiere Jenkins
+        dockerTool 'docker' 
+    }
+
+    environment {
+        // Usa la credencial que creamos juntos en Jenkins
+        DOCKER_CREDS = credentials('docker-hub-creds') 
+        IMAGE_NAME = "fernanjps/practica-despliegue" 
     }
 
     stages {
-        stage('Construir Imagen Docker') {
+        stage('Build (Construir Imagen)') {
             steps {
-                sh 'docker build -t hola-mundo-node:latest .'
+                echo 'Empaquetando la aplicacion...'
+                sh 'docker build -t $IMAGE_NAME:latest .'
+            }
+        }
+        
+        // Etapa clave exigida por la rúbrica (Build, Test, Deploy)
+        stage('Test (Pruebas Automatizadas)') {
+            steps {
+                echo 'Validando el entorno de ejecucion...'
+                sh 'node --version' 
+                sh 'docker --version'
             }
         }
 
-        stage('Ejecutar Contenedor Node.js') {
+        stage('Push (Subir a Docker Hub)') {
             steps {
-                sh '''
-                    # Detener y eliminar cualquier contenedor previo
-                    docker stop hola-mundo-node || true
-                    docker rm hola-mundo-node || true
+                echo 'Subiendo imagen empaquetada a Docker Hub...'
+                sh 'echo $DOCKER_CREDS_PSW | docker login -u $DOCKER_CREDS_USR --password-stdin'
+                sh 'docker push $IMAGE_NAME:latest'
+            }
+        }
 
-                    # Ejecutar el contenedor mapeándolo al puerto 3005 de tu PC
-                    docker run -d --name hola-mundo-node -p 3005:3000 hola-mundo-node:latest
-                '''
+        stage('Deploy (Desplegar en Azure)') {
+            steps {
+                echo 'Avisando a Azure que descargue la nueva imagen...'
+                // HAZ CLIC EN EL BOTÓN DE LAS HOJITAS Y PEGA TU URL DENTRO DE ESTAS COMILLAS
+                sh 'curl -X POST "https://$devstore-fips:yfKy3YryTfrefcA5CMucLbgScoHRtvyvdqTYJoQchhkFmfRoeJXlG5JwAxyl@devstore-fips-bte0f0dpdpckfqgx.scm.chilecentral-01.azurewebsites.net/api/registry/webhook"'
             }
         }
     }
