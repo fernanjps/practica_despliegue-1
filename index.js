@@ -1,7 +1,7 @@
 const express = require('express');
 const fs = require('fs');
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3001;
 
 // Archivo JSON que actúa como base de datos
 const DB_FILE = './users.json';
@@ -25,10 +25,9 @@ const writeDatabase = (data) => {
     fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf8');
 };
 
-// CRUD de usuarios
 app.get('/', (req, res) => {
     const msg = {
-        message: 'Servidor en ejecucion en el puerto 3000',
+        message: `Servidor en ejecucion en el puerto ${PORT}`,
         status: 200
     }
     res.json(msg);
